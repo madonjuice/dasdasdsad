@@ -1819,7 +1819,7 @@ function UI:_BuildWindow(Config, startup)
             BackgroundTransparency = 1,
             Position = UDim2.new(0.5, -7, 0.5, -7),
             Size = UDim2.new(0, 14, 0, 14), ZIndex = 202,
-            ThemeID = {ImageColor3 = "Muted"},
+            ThemeID = {ImageColor3 = name == "DiscordButton" and "Accent" or "Muted"},
         })
         button.MouseEnter:Connect(function()
             Utility:TweenObject(button, {BackgroundTransparency = 0}, 0.12)
@@ -5359,7 +5359,6 @@ function UI:_BuildWindow(Config, startup)
     end
     UI.Window = Window
     -- Appearance opens from a small header control, without adding a navigation tab.
-    local appearance
     local floatingPanels = VexUI:Create("Frame", {
         Name = "FloatingPanels", Parent = UIScreen, Size = UDim2.new(1, 0, 1, 0),
         BackgroundTransparency = 1, Active = false, Visible = Main.Visible,
@@ -5505,72 +5504,9 @@ function UI:_BuildWindow(Config, startup)
         end)
         Fit()
     end
-    local choices = {"Dark", "Midnight", "Mocha", "Crimson", "Afterglow", "Christmas"}
-    local function OpenAppearance()
-        if appearance then appearance:Destroy(); appearance = nil; return end
-        appearance = VexUI:Create("TextButton", {
-            Name = "Appearance", Parent = floatingPanels, Text = "", Active = true,
-            Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 0.08,
-            ZIndex = 1200, ThemeID = {BackgroundColor3 = "Background"},
-        }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 16)})})
-        DockPanel(appearance, false, 400, 388)
-        local overlay = appearance
-        VexUI:Create("TextLabel", {
-            Parent = overlay, Text = "Appearance", TextSize = 18,
-            Position = UDim2.new(0, 22, 0, 16), Size = UDim2.new(1, -80, 0, 26),
-            BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 1201, ThemeID = {TextColor3 = "Text"},
-        })
-        local close = VexUI:Create("TextButton", {
-            Parent = overlay, Text = "Done", TextTransparency = 0,
-            Position = UDim2.new(1, -76, 0, 16), Size = UDim2.new(0, 54, 0, 28),
-            BackgroundTransparency = 1, ZIndex = 1202, ThemeID = {TextColor3 = "Accent"},
-        })
-        close.Activated:Connect(function() overlay:Destroy(); appearance = nil end)
-        local list = VexUI:Create("ScrollingFrame", {
-            Parent = overlay, Position = UDim2.new(0, 22, 0, 58),
-            Size = UDim2.new(1, -44, 1, -80), BackgroundTransparency = 1,
-            Active = true, AutomaticCanvasSize = Enum.AutomaticSize.Y,
-            ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 1201,
-        }, {VexUI:Create("UIGridLayout", {
-            CellSize = UDim2.new(0.5, -6, 0, 88), CellPadding = UDim2.new(0, 10, 0, 10),
-            SortOrder = Enum.SortOrder.LayoutOrder,
-        }), Utility:Padding({bottom = 12})})
-        local labels = {}
-        for order, name in ipairs(choices) do
-            local palette = VexUI.Themes[name]
-            local card = VexUI:Create("TextButton", {
-                Parent = list, Text = "", LayoutOrder = order, ZIndex = 1202,
-                BackgroundColor3 = palette.ElementColor,
-            }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 8)})})
-            local strip = VexUI:Create("Frame", {
-                Parent = card, Position = UDim2.new(0, 10, 0, 10),
-                Size = UDim2.new(1, -20, 0, 26), BackgroundTransparency = 1, ZIndex = 1203,
-                ClipsDescendants = true,
-            }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 4)})})
-            for index, color in ipairs({palette.Background, palette.ElementColor, palette.Accent, palette.Text}) do
-                VexUI:Create("Frame", {Parent = strip, BackgroundColor3 = color,
-                    Position = UDim2.new((index - 1) / 4, 0, 0, 0),
-                    Size = UDim2.new(0.25, 0, 1, 0), ZIndex = 1204})
-            end
-            labels[name] = VexUI:Create("TextLabel", {
-                Parent = card, Text = name .. (Window.Theme == name and "  /  Selected" or ""),
-                Position = UDim2.new(0, 10, 0, 45), Size = UDim2.new(1, -20, 0, 30),
-                TextSize = 12, TextColor3 = palette.Text, BackgroundTransparency = 1,
-                TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, ZIndex = 1203,
-            })
-            card.Activated:Connect(function()
-                Window:SetTheme(name)
-                for key, label in pairs(labels) do
-                    label.Text = key .. (key == name and "  /  Selected" or "")
-                end
-            end)
-        end
-    end
-    HeaderButton("AppearanceButton", "palette", -Window.Size.X.Offset + 16, OpenAppearance).Position = UDim2.new(0, 16, 0, 12)
     local SettingsButton = VexUI:Create("TextButton", {
         Name = "SettingsButton", Parent = Main,
-        Position = UDim2.new(0, 50, 0, 12), Size = UDim2.new(0, 28, 0, 28),
+        Position = UDim2.new(0, 16, 0, 12), Size = UDim2.new(0, 28, 0, 28),
         Visible = true, Active = true, AutoButtonColor = false,
         BackgroundTransparency = 1, Text = "", ZIndex = 203,
         ThemeID = {BackgroundColor3 = "ElementColor"},
@@ -5802,7 +5738,7 @@ function UI:_BuildWindow(Config, startup)
         Render()
         query:CaptureFocus()
     end
-    HeaderButton("SearchButton", "search", 0, OpenControlSearch).Position = UDim2.new(0,82,0,12)
+    HeaderButton("SearchButton", "search", 0, OpenControlSearch).Position = UDim2.new(0,48,0,12)
     local DiscordButton = HeaderButton("DiscordButton", "message-circle", 0, function()
         local copy = setclipboard or toclipboard
         if type(copy) ~= "function" then
@@ -5812,7 +5748,7 @@ function UI:_BuildWindow(Config, startup)
         local ok = pcall(copy, "https://discord.gg/RgsvqDKgb9")
         NotifyAction("Discord", ok and "Discord invite copied to clipboard" or "Could not copy Discord invite.")
     end)
-    DiscordButton.Position = UDim2.new(0,114,0,12)
+    DiscordButton.Position = UDim2.new(0,80,0,12)
     -- Use the Discord brand glyph from the existing Geist icon spritesheet.
     local discordIcon = IconsV2.Icon2("logo-discord", "geist")
     local discordImage = DiscordButton:FindFirstChildOfClass("ImageLabel")
@@ -5823,8 +5759,8 @@ function UI:_BuildWindow(Config, startup)
         discordImage.Position = UDim2.new(0.5,-8,0.5,-8)
         discordImage.Size = UDim2.fromOffset(16,16)
     end
-    TitleLabel.Position = UDim2.new(0,148,0,8)
-    TitleLabel.Size = UDim2.new(1,-264,0,36)
+    TitleLabel.Position = UDim2.new(0,114,0,8)
+    TitleLabel.Size = UDim2.new(1,-230,0,36)
 
 
     -- Generic extension point. Feature code and service URLs belong to callers.
@@ -5873,9 +5809,9 @@ function UI:_BuildWindow(Config, startup)
             local count = (Window._PanelCount or 0) + 1
             Window._PanelCount = count
             local button = HeaderButton(options.Name or "CustomPanelButton", options.Icon or "message-circle", 0, function() api:Toggle() end)
-            button.Position = UDim2.new(0,114 + count * 32,0,12)
-            TitleLabel.Position = UDim2.new(0,148 + count * 32,0,8)
-            TitleLabel.Size = UDim2.new(1,-264 - count * 32,0,36)
+            button.Position = UDim2.new(0,80 + count * 32,0,12)
+            TitleLabel.Position = UDim2.new(0,114 + count * 32,0,8)
+            TitleLabel.Size = UDim2.new(1,-230 - count * 32,0,36)
             api.Button = button
         end
         return api

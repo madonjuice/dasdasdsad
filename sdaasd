@@ -75,32 +75,76 @@ VexUI.DefaultProps = {
     },
 }
 
-VexUI.Themes = {}
+VexUI.Themes = {
+    Dark = {
+        Name = "Dark",
+        Background = Color3.fromRGB(17, 30, 33),
+        SideBar = Color3.fromRGB(26, 44, 46),
+        ElementColor = Color3.fromRGB(38, 57, 58),
+        Text = Color3.fromRGB(249, 243, 224),
+        IconColor = Color3.fromRGB(228, 235, 215),
+        Accent = Color3.fromRGB(243, 186, 109),
+        Outline = Color3.fromRGB(76, 99, 96),
+        Placeholder = Color3.fromRGB(13, 25, 27),
+    },
+    Light = {
+        Name = "Light",
+        Background = Color3.fromRGB(245, 245, 245),
+        SideBar = Color3.fromRGB(235, 235, 235),
+        Text = Color3.fromRGB(0, 0, 0),
+        ElementColor = Color3.fromRGB(200, 200, 200),
+        Outline = Color3.fromRGB(220, 220, 220),
+        Placeholder = Color3.fromRGB(180, 180, 180),
+        IconColor = Color3.fromRGB(0, 0, 0),
+    },
+    Forest = {
+        Name = "Forest",
+        Background = Color3.fromRGB(20, 24, 22),
+        SideBar = Color3.fromRGB(28, 32, 30),
+        Text = Color3.fromRGB(225, 235, 225),
+        ElementColor = Color3.fromRGB(50, 60, 55),
+        Outline = Color3.fromRGB(80, 95, 85),
+        Placeholder = Color3.fromRGB(28, 32, 30),
+        IconColor = Color3.fromRGB(225, 235, 225),
+    },
+    Amethyst = {
+        Name = "Amethyst",
+        Background = Color3.fromRGB(18, 14, 24),
+        SideBar = Color3.fromRGB(27, 21, 36),
+        Text = Color3.fromRGB(240, 235, 250),
+        ElementColor = Color3.fromRGB(40, 32, 52),
+        Outline = Color3.fromRGB(70, 55, 95),
+        Placeholder = Color3.fromRGB(18, 14, 24),
+        IconColor = Color3.fromRGB(170, 120, 230),
+    },
+}
 
-local function Palette(name, background, sidebar, surface, text, accent)
-    local bg = Color3.fromHex(background)
-    local rail = Color3.fromHex(sidebar)
-    local card = Color3.fromHex(surface)
-    local ink = Color3.fromHex(text)
-    local highlight = Color3.fromHex(accent)
+-- Curated palettes; preview swatches use these same live theme colors.
+local function Palette(name, background, surface, text, accent)
+    local bg, card, fg = Color3.fromHex(background), Color3.fromHex(surface), Color3.fromHex(text)
     VexUI.Themes[name] = {
-        Name = name, Background = bg, SideBar = rail, ElementColor = card,
-        Text = ink, IconColor = ink, Accent = highlight,
-        Muted = ink:Lerp(bg, 0.25), Outline = card:Lerp(ink, 0.22),
-        Placeholder = rail:Lerp(bg, 0.5),
-        Tab = {Background = rail:Lerp(highlight, 0.18)},
+        Name = name, Background = bg, SideBar = bg, ElementColor = card,
+        Text = fg, IconColor = fg, Accent = Color3.fromHex(accent),
+        Outline = card:Lerp(fg, 0.16), Placeholder = bg:Lerp(Color3.new(0, 0, 0), 0.2),
     }
 end
+Palette("Midnight", "0d0e11", "191b20", "e6e7eb", "a6acbc")
+Palette("Mocha", "1e1e2e", "313244", "cdd6f4", "cba6f7")
+Palette("Crimson", "100d0f", "21171b", "f3e6e9", "f05264")
+Palette("Afterglow", "100d12", "211722", "f4e7f0", "f080bf")
+Palette("Christmas", "0c1712", "1b2a21", "eff7f1", "d95763")
 
-Palette("Dark",      "151816", "212622", "2A302B", "F4F6EC", "C3F56B")
-Palette("Light",     "F0F1E9", "E3E6DA", "FAFBF5", "232820", "43651C")
-Palette("Midnight",  "121724", "1A2333", "252E40", "EDF1FB", "8BBFFF")
-Palette("Mocha",     "221C20", "2D2529", "3A3035", "F8EFE6", "EABB97")
-Palette("Forest",    "101C18", "192A23", "243B31", "EAF6E9", "94E5AC")
-Palette("Amethyst",  "1B1724", "292234", "352D42", "F6EFFC", "CCA8FF")
-Palette("Crimson",   "201619", "302025", "402A30", "FBEEEC", "FF9A98")
-Palette("Afterglow", "201722", "2E2131", "3E2D42", "FCF0F8", "F9AADC")
-Palette("Christmas", "121E1A", "1B2C25", "263B32", "F5F4E9", "FFAAA2")
+-- Semantic colors keep custom themes compatible with the component palette.
+for name, theme in pairs(VexUI.Themes) do
+    theme.Accent = theme.Accent or ({
+        Dark = Color3.fromRGB(177, 195, 220),
+        Light = Color3.fromRGB(20, 116, 92),
+        Forest = Color3.fromRGB(158, 207, 139),
+        Amethyst = Color3.fromRGB(188, 163, 235),
+    })[name]
+    theme.Muted = theme.Text:Lerp(theme.Background, 0.35)
+    theme.Tab = { Background = theme.Accent:Lerp(theme.SideBar, 0.91) }
+end
 
 UI.Theme = VexUI.Themes["Dark"]
 
@@ -463,7 +507,7 @@ function Utility:GlassStroke(themeKey, thickness)
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
         LineJoinMode = Enum.LineJoinMode.Round,
         Thickness = thickness or 1,
-        Transparency = 0.38,
+        Transparency = 0.7,
         ThemeID = { Color = themeKey or "Outline" }
     })
 end
@@ -552,7 +596,7 @@ function Utility:Element(RightScroll, ElementFrame, sizeY, scope)
         ThemeID = {BackgroundColor3 = Utility:T(scope, "Background", "ElementColor")},
     }, {
         Utility:GlassStroke(),
-        VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 5)}),
+        VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 10)}),
     })
     local inner = VexUI:Create("Frame", {
         Name = "TextColumn", Parent = card, BackgroundTransparency = 1,
@@ -675,7 +719,7 @@ function LockedElm(Frame, Stat)
             }
         },{
             VexUI:Create("UICorner", {
-                CornerRadius = UDim.new(0,6)
+                CornerRadius = UDim.new(0,12)
             })
         })
         VexUI:Create("ImageLabel", {
@@ -925,7 +969,7 @@ end
             BackgroundColor3 = "Background"
         }
     },{
-        VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 8) }),
+        VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 16) }),
         VexUI:Create("UIListLayout", {
             FillDirection = Enum.FillDirection.Horizontal,
             HorizontalAlignment = "Left",
@@ -973,22 +1017,21 @@ function VexUI:StartupLoader(config)
         Position = compact and UDim2.new(0.5,0,0.5,-114) or UDim2.new(0.5,-157,0.5,0),
         Size = UDim2.fromOffset(420,264), BackgroundColor3 = theme.ElementColor,
         BackgroundTransparency = 0.02, BorderSizePixel = 0, ZIndex = 2}, layout)
-    make("UICorner", {CornerRadius = UDim.new(0,8)}, card)
+    make("UICorner", {CornerRadius = UDim.new(0,5)}, card)
     make("UIStroke", {Color = theme.Outline, Transparency = 0.22, Thickness = 1}, card)
-    make("Frame", {Position = UDim2.fromOffset(0,18), Size = UDim2.fromOffset(4,50),
-        BackgroundColor3 = theme.Accent, BorderSizePixel = 0, ZIndex = 4}, card)
+    make("Frame", {Size=UDim2.new(0,4,1,0), BackgroundColor3=theme.Accent, BorderSizePixel=0, ZIndex=3}, card)
 
     local logoBadge = make("Frame", {Name="LogoBadge", Position=UDim2.new(0,22,0,20),
         Size=UDim2.fromOffset(46,46), BackgroundColor3=theme.Accent:Lerp(theme.Background,0.82),
         BorderSizePixel=0, ClipsDescendants=true, ZIndex=4}, card)
-    make("UICorner", {CornerRadius=UDim.new(0,7)}, logoBadge)
+    make("UICorner", {CornerRadius=UDim.new(0,5)}, logoBadge)
     local logo = make("ImageLabel", {Name="AEROLogo", Image="rbxassetid://107388329949009",
         AnchorPoint=Vector2.new(0.5,0.5), Position=UDim2.fromScale(0.5,0.5),
         Size=UDim2.fromOffset(60,60), BackgroundTransparency=1,
         ScaleType=Enum.ScaleType.Fit, ImageColor3=theme.Text, ZIndex=5}, logoBadge)
     local brand = make("TextLabel", {Text=config.Name or "AERO", Position=UDim2.new(0,80,0,21),
-        Size=UDim2.new(0.55,-80,0,24), BackgroundTransparency=1, Font=Enum.Font.GothamBold,
-        TextSize=22, TextColor3=theme.Text, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=4}, card)
+        Size=UDim2.new(0.55,-80,0,24), BackgroundTransparency=1, Font=Enum.Font.Garamond,
+        TextSize=24, TextColor3=theme.Text, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=4}, card)
     make("TextLabel", {Text="TPS CLIENT", Position=UDim2.new(0,81,0,43),
         Size=UDim2.new(0.55,-80,0,15), BackgroundTransparency=1, Font=Enum.Font.GothamMedium,
         TextSize=9, TextColor3=theme.Muted or theme.Text, TextXAlignment=Enum.TextXAlignment.Left,
@@ -1052,9 +1095,10 @@ function VexUI:StartupLoader(config)
         Size=UDim2.fromOffset(compact and 420 or 300,compact and 216 or 264),
         BackgroundColor3=theme.ElementColor, BackgroundTransparency=0.02, BorderSizePixel=0,
         ZIndex=2}, layout)
-    make("UICorner", {CornerRadius=UDim.new(0,8)}, changelogPanel)
+    make("UICorner", {CornerRadius=UDim.new(0,16)}, changelogPanel)
     make("UIStroke", {Color=theme.Outline, Transparency=0.22, Thickness=1}, changelogPanel)
-    changelogPanel.BackgroundColor3 = theme.SideBar or theme.Background
+    make("UIGradient", {Rotation=90, Color=ColorSequence.new(theme.ElementColor,theme.Background),
+        Transparency=NumberSequence.new(0.04,0.12)}, changelogPanel)
     local changelogTitle = make("TextLabel", {Name="ChangelogTitle",
         Text="WHAT'S NEW", Position=UDim2.new(0,20,0,20),
         Size=UDim2.new(1,-40,0,18),
@@ -1281,7 +1325,7 @@ function UI:_BuildWindow(Config, startup)
             HorizontalAlignment = "Left",
             VerticalAlignment = Enum.VerticalAlignment.Center,
         }),
-        VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 8) }),
+        VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 16) }),
         VexUI:Create("TextLabel", {
             BackgroundTransparency = 1,
             AnchorPoint = Vector2.new(0, 0.5),
@@ -1376,7 +1420,7 @@ function UI:_BuildWindow(Config, startup)
             }
         }, {
             VexUI:Create("UICorner", {
-                CornerRadius = UDim.new(0, 8),
+                CornerRadius = UDim.new(0, 16),
             }),
             VexUI:Create("Frame", {
                 Size = UDim2.new(0, 94, 0, 26),
@@ -1390,7 +1434,7 @@ function UI:_BuildWindow(Config, startup)
                 },
             }, {
                 VexUI:Create("UICorner", {
-                    CornerRadius = UDim.new(0, 8),
+                    CornerRadius = UDim.new(0, 16),
                 }),
                 VexUI:Create("TextBox", {
                     BackgroundTransparency = 1,
@@ -1469,7 +1513,7 @@ function UI:_BuildWindow(Config, startup)
             }
         }, {
             VexUI:Create("UICorner", {
-                CornerRadius = UDim.new(0, 8),
+                CornerRadius = UDim.new(0, 16),
             }),
             VexUI:Create("Frame", {
                 Size = UDim2.new(0, 0, 0, 25), --x 55
@@ -1497,7 +1541,7 @@ function UI:_BuildWindow(Config, startup)
                     PaddingTop = UDim.new(0, 3),
                 }),
                 VexUI:Create("UICorner", {
-                    CornerRadius = UDim.new(0, 8),
+                    CornerRadius = UDim.new(0, 16),
                 }),
                 VexUI:Create("ImageButton", {
                     Name = "Cross",
@@ -1600,7 +1644,7 @@ function UI:_BuildWindow(Config, startup)
             },
         },{
             VexUI:Create("UICorner", {
-                CornerRadius = UDim.new(0, 8),
+                CornerRadius = UDim.new(0, 16),
             }),
         })
 
@@ -1643,7 +1687,7 @@ function UI:_BuildWindow(Config, startup)
             },
         },{
             VexUI:Create("UICorner", {
-                CornerRadius = UDim.new(0, 8),
+                CornerRadius = UDim.new(0, 16),
             }),
         })
 
@@ -1675,7 +1719,7 @@ function UI:_BuildWindow(Config, startup)
         }
     }, {
         VexUI:Create("UICorner", {
-            CornerRadius = UDim.new(0, 8),
+            CornerRadius = UDim.new(0, 16),
         }),
         VexUI:Create("Frame", {
             Size = UDim2.new(0, Window.Size.X.Offset, 0, Window.Size.Y.Offset-8),--Window.Topbar.Height),
@@ -1707,20 +1751,14 @@ function UI:_BuildWindow(Config, startup)
     local windowAlive = true
     Main.Destroying:Once(function() windowAlive = false end)
     Utility:GlassStroke("Outline", 1).Parent = Main
-    VexUI:Create("Frame", {
-        Name = "Masthead", Parent = Main,
-        Size = UDim2.new(1, 0, 0, Window.Topbar.Height + 7),
-        BackgroundTransparency = 0.12, Active = false, ZIndex = 1,
-        ThemeID = {BackgroundColor3 = "SideBar"},
-    })
     local TitleLabel = VexUI:Create("TextLabel", {
         Name = "AeroTitle", Parent = Main,
-        Text = Window.Name, TextSize = 21,
-        Font = Enum.Font.GothamBold,
+        Text = Window.Name, TextSize = 23,
+        Font = Enum.Font.Garamond,
         Position = UDim2.new(0, 84, 0, 8),
         Size = UDim2.new(1, -168, 0, 36),
         BackgroundTransparency = 1,
-        TextXAlignment = Enum.TextXAlignment.Center,
+        TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
         ZIndex = 200, ThemeID = { TextColor3 = "Text" },
     })
@@ -1738,39 +1776,16 @@ function UI:_BuildWindow(Config, startup)
         ZIndex = 199, BackgroundTransparency = 0.55,
         ThemeID = { BackgroundColor3 = "Outline" },
     })
-    local HeaderAccent = VexUI:Create("Frame", {
-        Name = "HeaderAccent", Parent = Main,
-        AnchorPoint = Vector2.new(0.5, 0),
-        Position = UDim2.new(0.5, 0, 0, Window.Topbar.Height + 7),
-        Size = UDim2.new(0, 0, 0, 2),
-        BackgroundTransparency = 0.2, ZIndex = 200,
-        ThemeID = {BackgroundColor3 = "Accent"},
-    }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 1)})})
-    do
-        local function fitHeaderAccent()
-            local scale = math.max(0.05, Main.UIScale.Scale)
-            local availableWidth = TitleLabel.AbsoluteSize.X / scale
-            local textWidth = TitleLabel.TextBounds.X / scale
-            HeaderAccent.Size = UDim2.new(0, math.min(textWidth, availableWidth), 0, 2)
-            HeaderAccent.Position = UDim2.new(
-                TitleLabel.Position.X.Scale + TitleLabel.Size.X.Scale / 2,
-                TitleLabel.Position.X.Offset + TitleLabel.Size.X.Offset / 2,
-                0, Window.Topbar.Height + 7
-            )
-        end
-        TitleLabel:GetPropertyChangedSignal("Text"):Connect(fitHeaderAccent)
-        TitleLabel:GetPropertyChangedSignal("TextSize"):Connect(fitHeaderAccent)
-        TitleLabel:GetPropertyChangedSignal("TextBounds"):Connect(fitHeaderAccent)
-        TitleLabel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitHeaderAccent)
-        Main.UIScale:GetPropertyChangedSignal("Scale"):Connect(fitHeaderAccent)
-        fitHeaderAccent()
-    end
+    VexUI:Create("Frame", {
+        Name = "Masthead", Parent = Main, Size = UDim2.new(1, 0, 0, Window.Topbar.Height + 7),
+        ZIndex = 1, ThemeID = {BackgroundColor3 = "SideBar"},
+    })
     local function HeaderButton(name, icon, offset, callback)
         local button = VexUI:Create("ImageButton", {
             Name = name, Parent = Main, Image = "",
             Position = UDim2.new(1, offset, 0, 12),
             Size = UDim2.new(0, 28, 0, 28),
-            AutoButtonColor = false, BackgroundTransparency = 0.15,
+            AutoButtonColor = false, BackgroundTransparency = 1,
             ZIndex = 201,
             ThemeID = { BackgroundColor3 = "ElementColor", ImageColor3 = "Muted" },
         }, { VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 6) }),
@@ -1786,7 +1801,7 @@ function UI:_BuildWindow(Config, startup)
             Utility:TweenObject(button, {BackgroundTransparency = 0}, 0.12)
         end)
         button.MouseLeave:Connect(function()
-            Utility:TweenObject(button, {BackgroundTransparency = 0.15}, 0.12)
+            Utility:TweenObject(button, {BackgroundTransparency = 1}, 0.12)
         end)
         button.Activated:Connect(callback)
         return button
@@ -1808,7 +1823,7 @@ function UI:_BuildWindow(Config, startup)
         }
     }, {
         VexUI:Create("UICorner", {
-            CornerRadius = UDim.new(0, 8),
+            CornerRadius = UDim.new(0, 16),
         }),
         VexUI:Create("UIStroke", {
             Color = Color3.fromRGB(255, 255, 255),
@@ -1934,7 +1949,7 @@ function UI:_BuildWindow(Config, startup)
         }
     }, {
         VexUI:Create("UICorner", {
-            CornerRadius = UDim.new(0, 8),
+            CornerRadius = UDim.new(0, 16),
         }),
         VexUI:Create("UIStroke", {
             Color = Color3.fromRGB(255, 255, 255),
@@ -2006,7 +2021,7 @@ function UI:_BuildWindow(Config, startup)
             }
         }, {
             VexUI:Create("UICorner", {
-                CornerRadius = UDim.new(0, 8),
+                CornerRadius = UDim.new(0, 16),
             }),
         })
 
@@ -2024,7 +2039,7 @@ function UI:_BuildWindow(Config, startup)
             }
         }, {
             VexUI:Create("UICorner", {
-                CornerRadius = UDim.new(0, 8),
+                CornerRadius = UDim.new(0, 16),
             }),
             VexUI:Create("UIListLayout", {
                 FillDirection = Enum.FillDirection.Vertical,
@@ -2054,7 +2069,7 @@ function UI:_BuildWindow(Config, startup)
                 Parent = DialogFrame,
             }, {
                 VexUI:Create("UICorner", {
-                    CornerRadius = UDim.new(0, 8),
+                    CornerRadius = UDim.new(0, 16),
                 }),
             })
             Image.Image = Dialog.Image
@@ -2167,7 +2182,7 @@ function UI:_BuildWindow(Config, startup)
                         }
                     }, {
                         VexUI:Create("UICorner", {
-                            CornerRadius = UDim.new(0, 5),
+                            CornerRadius = UDim.new(0, 10),
                         }),
                         VexUI:Create("TextLabel", {
                             BackgroundTransparency = 1,
@@ -2392,7 +2407,7 @@ function UI:_BuildWindow(Config, startup)
                 },
             },{
                 VexUI:Create("UICorner", {
-                    CornerRadius = UDim.new(0,8)
+                    CornerRadius = UDim.new(0,16)
                 }),
                 VexUI:Create("UIListLayout", {
                     SortOrder = Enum.SortOrder.LayoutOrder,
@@ -2527,7 +2542,7 @@ function UI:_BuildWindow(Config, startup)
             }
         }),
         VexUI:Create("UICorner", {
-            CornerRadius = UDim.new(0, 8),
+            CornerRadius = UDim.new(0, 16),
         }),
         VexUI:Create("UIStroke", {
             Color = Color3.fromRGB(255, 255, 255),
@@ -2583,7 +2598,7 @@ function UI:_BuildWindow(Config, startup)
             }
         }),
         VexUI:Create("UICorner", {
-            CornerRadius = UDim.new(0, 8),
+            CornerRadius = UDim.new(0, 16),
         }),
         VexUI:Create("UIStroke", {
             Color = Color3.fromRGB(255, 255, 255),
@@ -2697,7 +2712,7 @@ function UI:_BuildWindow(Config, startup)
             }
     },{
         VexUI:Create("UICorner", {
-            CornerRadius = UDim.new(0, 8),
+            CornerRadius = UDim.new(0, 16),
         }),
         VexUI:Create("UIStroke", {
             Color = Color3.fromRGB(255, 255, 255),
@@ -2768,7 +2783,7 @@ function UI:_BuildWindow(Config, startup)
                 BackgroundColor3 = "Seach.Background|ElementColor"
             }
         }, {
-            VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 8) }),
+            VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 16) }),
             VexUI:Create("UIPadding", { PaddingTop = UDim.new(0, 10) }),
         })
 
@@ -2846,9 +2861,9 @@ function UI:_BuildWindow(Config, startup)
         Position = UDim2.new(0, 0, 0, Window.Topbar.Height + 13),
         Size = UDim2.new(0, Window.SideBarWidth, 0, Window.Size.Y.Offset - Window.Topbar.Height - 13),
         ClipsDescendants = true, ZIndex = 3,
-        BackgroundTransparency = 0.12,
+        BackgroundTransparency = 1,
         ThemeID = {BackgroundColor3 = "SideBar"},
-    }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 8)})})
+    }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 16)})})
 
     --USER
     local UserFrame = VexUI:Create("Frame", {
@@ -2863,7 +2878,7 @@ function UI:_BuildWindow(Config, startup)
         ThemeID = { BackgroundColor3 = "ElementColor" }
     },{
         VexUI:Create("UICorner", {
-            CornerRadius = UDim.new(0, 8),
+            CornerRadius = UDim.new(0, 16),
         }),
         VexUI:Create("ImageLabel", {
             AnchorPoint = Vector2.new(0.075, 0.5),
@@ -2991,7 +3006,7 @@ function UI:_BuildWindow(Config, startup)
         end
     end
 
-    function Window:Tab(Config, type)
+    function Window:Tab(Config, tabParent)
         local Tab = {
             Title = Config.Title or "Tab",
             Icon = Config.Icon or nil,
@@ -3000,7 +3015,7 @@ function UI:_BuildWindow(Config, startup)
         }
 
         local TabBack = VexUI:Create("Frame", {
-            Parent = type or LeftScroll,
+            Parent = tabParent or LeftScroll,
             AnchorPoint = Vector2.new(0, 0),
             Position = UDim2.new(0, 0, 0, 0),
             AutomaticSize = "None",
@@ -3011,7 +3026,7 @@ function UI:_BuildWindow(Config, startup)
             BorderSizePixel = 0,
             ZIndex = 4,
             ThemeID = {
-                BackgroundColor3 = "Tab.Background|ElementColor"
+                BackgroundColor3 = "Tab.ActiveSurface|Accent"
             }
         },{
             VexUI:Create("TextButton", {
@@ -3025,7 +3040,7 @@ function UI:_BuildWindow(Config, startup)
                 ZIndex = 6,
             }),
             VexUI:Create("UICorner", {
-                CornerRadius = UDim.new(0, 8),
+                CornerRadius = UDim.new(0, 3),
             }),
             VexUI:Create("UIStroke", {
                 Color = Color3.fromRGB(255, 255, 255),
@@ -3036,10 +3051,6 @@ function UI:_BuildWindow(Config, startup)
                     Color = "Outline"
                 }
             }),
-            VexUI:Create("UIPadding", {
-                PaddingBottom = UDim.new(0, 5),
-                PaddingTop = UDim.new(0, 5),
-            })
         })
         local TabTitle = VexUI:Create("TextLabel", {
             Parent = TabBack,
@@ -3051,7 +3062,7 @@ function UI:_BuildWindow(Config, startup)
             Text = Tab.Title,
             AutomaticSize = "None",
             TextTransparency = 0,
-            TextSize = 13,
+            TextSize = 14,
             ZIndex = 5,
             TextWrapped = false,
             TextTruncate = Enum.TextTruncate.AtEnd,
@@ -3085,6 +3096,12 @@ function UI:_BuildWindow(Config, startup)
             })
             TabTitle.UIPadding.PaddingLeft = UDim.new(0,42)
         end
+        local marker = VexUI:Create("Frame", {
+            Name = "SelectionMarker", Parent = TabBack,
+            Position = UDim2.new(1, -15, 0.5, -3), Size = UDim2.fromOffset(6, 6),
+            Rotation = 45, Visible = false, ZIndex = 5,
+            ThemeID = {BackgroundColor3 = "Tab.ActiveText|Background"},
+        })
         TabBack.BackgroundTransparency = 1
         TabTitle.TextTransparency = 0.3
         TabBack.UIStroke.Transparency = 1
@@ -3110,6 +3127,13 @@ function UI:_BuildWindow(Config, startup)
                 CornerRadius = UDim.new(0, 0),
             }),
         })
+        VexUI:Create("TextLabel", {
+            Name = "PageTitle", Parent = ElementFrame, Text = Tab.Title,
+            Font = Enum.Font.Garamond, TextSize = 27, BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -24, 0, 38),
+            TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+            ZIndex = 10, ThemeID = {TextColor3 = "Text"},
+        })
         local RightScroll = VexUI:Create("ScrollingFrame", {
             Parent = ElementFrame,
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -3120,8 +3144,8 @@ function UI:_BuildWindow(Config, startup)
             BackgroundTransparency = 1,
             BorderColor3 = Color3.fromRGB(0, 0, 0),
             CanvasSize = UDim2.new(0,0,0,0),
-            Position = UDim2.new(0,0,0,8),
-            Size = UDim2.new(1, 0, 1, -16),
+            Position = UDim2.new(0,0,0,40),
+            Size = UDim2.new(1, 0, 1, -48),
             ScrollBarThickness = 2,
             ThemeID = { ScrollBarImageColor3 = "Muted" },
             ZIndex = 10,
@@ -3152,6 +3176,7 @@ function UI:_BuildWindow(Config, startup)
             Utility:TweenObject(ElementFrame, {Size = UDim2.new(0, Window.Size.X.Offset-Window.SideBarWidth-8, 0, Window.Size.Y.Offset - Window.Topbar.Height-20 - (Tags > 0 and 37 or 0))}, 0.15)
             Utility:TweenObject(ElementFrame, {BackgroundTransparency = 1}, 0.2)
             for _, v in next, Window.Tabs do
+                v.SelectionMarker.Visible = false
                 Utility:TweenObject(v, {BackgroundTransparency = 1}, 0.2)
                 for _, obj in ipairs(v:GetChildren()) do
                     if obj:IsA("TextLabel") then
@@ -3160,15 +3185,18 @@ function UI:_BuildWindow(Config, startup)
                     elseif obj:IsA("UIStroke") then
                         Utility:TweenObject(obj, {Transparency = 1}, 0.2)
                     elseif obj:IsA("ImageLabel") then
+                        VexUI:AddThemeObject(obj, {ImageColor3 = "Tab.IconColor|IconColor"})
                         Utility:TweenObject(obj, {ImageTransparency = 0.5}, 0.2)
                     end
                 end
             end
+            marker.Visible = true
             Utility:TweenObject(TabBack, {BackgroundTransparency = 0}, 0.18)
             Utility:TweenObject(TabBack.UIStroke, {Transparency = 0.35}, 0.2)
-            VexUI:AddThemeObject(TabTitle, {TextColor3 = "Tab.ActiveText|Accent"})
+            VexUI:AddThemeObject(TabTitle, {TextColor3 = "Tab.ActiveText|Background"})
             Utility:TweenObject(TabTitle, {TextTransparency = 0}, 0.2)
             if TabIcon then
+                VexUI:AddThemeObject(TabIcon, {ImageColor3 = "Tab.ActiveText|Background"})
                 Utility:TweenObject(TabIcon, {ImageTransparency = 0}, 0.2)
             end
             Tab.Callback()
@@ -3250,7 +3278,7 @@ function UI:_BuildWindow(Config, startup)
                     ThemeID = StrokeThemeID
                 }),
                 VexUI:Create("UICorner", {
-                    CornerRadius = UDim.new(0, 5),
+                    CornerRadius = UDim.new(0, 10),
                 }),
                 VexUI:Create("UIPadding", {
                     PaddingTop = UDim.new(0,10),
@@ -3307,7 +3335,7 @@ function UI:_BuildWindow(Config, startup)
                     },
                 },{
                     VexUI:Create("UICorner", {
-                        CornerRadius = UDim.new(0, 8),
+                        CornerRadius = UDim.new(0, 16),
                     }),
                 })
             end
@@ -3525,7 +3553,7 @@ function UI:_BuildWindow(Config, startup)
                     }),
                 }),
                 VexUI:Create("UICorner", {
-                    CornerRadius = UDim.new(0, 6),
+                    CornerRadius = UDim.new(0, 12),
                 }),
             })
 
@@ -3747,7 +3775,7 @@ function UI:_BuildWindow(Config, startup)
             local card = VexUI:Create("Frame", {
                 Name = "Card", Parent = row, Size = UDim2.new(1, 0, 1, 0), ZIndex = 15,
                 ClipsDescendants = false, ThemeID = {BackgroundColor3 = "Slider.Background|ElementColor"},
-            }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 5)}), Utility:GlassStroke()})
+            }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 10)}), Utility:GlassStroke()})
             local textColumn = VexUI:Create("Frame", {
                 Name = "TextColumn", Parent = card, Position = UDim2.new(0, 0, 0, 8),
                 Size = UDim2.new(1, -82, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
@@ -3777,11 +3805,18 @@ function UI:_BuildWindow(Config, startup)
                 Name = "Fill", Parent = rail, Size = UDim2.new(0, 0, 1, 0), Active = false, ZIndex = 24,
                 ThemeID = {BackgroundColor3 = "Slider.SliderPart|Accent"},
             }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(1, 0)})})
+            for index = 1, 9 do
+                VexUI:Create("Frame", {
+                    Name = "Graduation", Parent = rail,
+                    Position = UDim2.new(index / 10, 0, 0, 0), Size = UDim2.new(0, 2, 1, 0),
+                    ZIndex = 25, ThemeID = {BackgroundColor3 = "Slider.Background|ElementColor"},
+                })
+            end
             local thumb = VexUI:Create("Frame", {
                 Name = "Thumb", Parent = rail, AnchorPoint = Vector2.new(0.5, 0.5),
                 Position = UDim2.new(0, 0, 0.5, 0), Size = UDim2.new(0, 12, 0, 12),
-                Active = false, ZIndex = 25, ThemeID = {BackgroundColor3 = "Text"},
-            }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+                Active = false, ZIndex = 26, ThemeID = {BackgroundColor3 = "Text"},
+            }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 2)}),
                 VexUI:Create("UIStroke", {Thickness = 2, Transparency = 0.1,
                     ThemeID = {Color = "Slider.SliderPart|Accent"}})})
 
@@ -3795,7 +3830,7 @@ function UI:_BuildWindow(Config, startup)
                 local fraction = Ratio(value)
                 fill.Size = UDim2.new(fraction, 0, 1, 0)
                 thumb.Position = UDim2.new(fraction, 0, 0.5, 0)
-                thumb.Size = UDim2.fromOffset(renderSize, renderSize)
+                thumb.Size = UDim2.fromOffset(math.ceil(renderSize * 0.6), renderSize + 6)
                 fill.BackgroundTransparency = Slider.Locked and 0.55 or 0
                 thumb.BackgroundTransparency = Slider.Locked and 0.5 or 0
                 valueBox.TextEditable = not Slider.Locked
@@ -3890,7 +3925,7 @@ function UI:_BuildWindow(Config, startup)
                 local headerHeight = math.max(24, math.ceil(textColumn.AbsoluteSize.Y / scale))
                 local height = math.max(Slider.SizeY, 8 + headerHeight + targetHeight + 4)
                 if row.Size.Y.Offset ~= height then row.Size = UDim2.new(row.Size.X.Scale, row.Size.X.Offset, 0, height) end
-                local railThickness = touch and math.max(4, math.ceil(4 / scale)) or 4
+                local railThickness = touch and math.max(8, math.ceil(8 / scale)) or 8
                 rail.Size = UDim2.new(1, -18, 0, railThickness)
                 hit.Position = UDim2.new(0, 8, 0, height - targetHeight - 4)
                 hit.Size = UDim2.new(1, -16, 0, targetHeight)
@@ -3973,7 +4008,7 @@ function UI:_BuildWindow(Config, startup)
                 AutomaticSize = "Y",
                 Size = UDim2.new(0, ElementFrame.Size.X.Offset - 24, 0, 40),
             }, {
-                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 10) }),
                 VexUI:Create("UIListLayout", {
                     SortOrder = Enum.SortOrder.LayoutOrder,
                     Padding = UDim.new(0, 0)
@@ -3991,7 +4026,7 @@ function UI:_BuildWindow(Config, startup)
                     BackgroundColor3 = "Dropdown.Background|ElementColor"
                 }
             }, {
-                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 6) }),
+                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 12) }),
                 VexUI:Create("UIStroke", {
                     Color = Color3.fromRGB(255, 255, 255),
                     LineJoinMode = "Round",
@@ -4107,7 +4142,7 @@ function UI:_BuildWindow(Config, startup)
                     BackgroundColor3 = "Dropdown.Placeholder|Placeholder"
                 }
             }, {
-                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 6) }),
+                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 12) }),
                 VexUI:Create("UIStroke", {
                     Color = Color3.fromRGB(255, 255, 255),
                     Thickness = 0.6,
@@ -4289,7 +4324,7 @@ function UI:_BuildWindow(Config, startup)
                             BackgroundColor3 = "Dropdown.Background|ElementColor"
                         }
                     }, {
-                        VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 6) }),
+                        VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 12) }),
                         VexUI:Create("UIStroke", {
                             Color = Color3.fromRGB(255, 255, 255),
                             Thickness = 0.6,
@@ -4433,7 +4468,7 @@ function UI:_BuildWindow(Config, startup)
                 ZIndex = 15,
                 ThemeID = { BackgroundColor3 = "Input.Placeholder|Placeholder" }
             }, {
-                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 6) }),
+                VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 12) }),
                 VexUI:Create("UIStroke", {
                     Color = Color3.fromRGB(255, 255, 255),
                     Thickness = 0.6,
@@ -4799,8 +4834,6 @@ function UI:_BuildWindow(Config, startup)
                 return game:GetService("Players"):GetUserThumbnailAsync(Value and 1 or game:GetService("Players").LocalPlayer.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size150x150)
             end)()
         end
-        local GroupGridRow
-        local GroupGridCount = 0
         function Tab:Group(Config)
             Config = Config or {}
             local Padding = Config.Padding or 5
@@ -4809,23 +4842,13 @@ function UI:_BuildWindow(Config, startup)
             local GroupFrame, GroupContent
             local GroupCollapsed = Config.Collapsed == true
             if titled then
-                GroupGridCount += 1
-                if GroupGridCount % 2 == 1 then
-                    GroupGridRow = VexUI:Create("Frame", {
-                        Name = "FeatureCardRow", Parent = RightScroll,
-                        BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y,
-                        Size = UDim2.new(1, -12, 0, 0), ZIndex = 15,
-                    })
-                end
-                local onRight = GroupGridCount % 2 == 0
                 GroupFrame = VexUI:Create("Frame", {
-                    Name = Config.Title .. "Group", Parent = GroupGridRow,
-                    Position = UDim2.new(onRight and 0.5 or 0, onRight and 6 or 0, 0, 0),
+                    Name = Config.Title .. "Group", Parent = RightScroll,
                     AutomaticSize = Enum.AutomaticSize.Y,
-                    Size = UDim2.new(0.5, -6, 0, 0), BorderSizePixel = 0, ZIndex = 15,
-                    ThemeID = {BackgroundColor3 = "Background"},
+                    Size = UDim2.new(0, ElementFrame.Size.X.Offset - 24, 0, 0), BorderSizePixel = 0, ZIndex = 15,
+                    ThemeID = {BackgroundColor3 = "SideBar"},
                 }, {
-                    VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 5)}),
+                    VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 10)}),
                     VexUI:Create("UIStroke", {ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
                         Color = UI.Theme.Outline, Transparency = 0.45, Thickness = 1,
                         ThemeID = {Color = "Outline"}}),
@@ -4843,17 +4866,11 @@ function UI:_BuildWindow(Config, startup)
                     BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 22),
                     ZIndex = 17,
                 })
-                VexUI:Create("Frame", {
-                    Parent = GroupHeader, Position = UDim2.fromOffset(0, 4),
-                    Size = UDim2.fromOffset(3, 14), ZIndex = 17,
-                    ThemeID = {BackgroundColor3 = "Accent"},
-                })
                 local GroupTitle = VexUI:Create("TextLabel", {
                     Name = "GroupTitle", Parent = GroupHeader,
-                    Position = UDim2.fromOffset(8, 0),
-                    BackgroundTransparency = 1, Size = UDim2.new(1, -30, 0, 22),
-                    FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal),
-                    Text = Config.Title, TextSize = Config.TextSize or 16,
+                    BackgroundTransparency = 1, Size = UDim2.new(1, -24, 0, 22),
+                    Font = Enum.Font.Garamond, TextTruncate = Enum.TextTruncate.AtEnd,
+                    Text = Config.Title, TextSize = Config.TextSize or 20,
                     TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 16,
                     ThemeID = {TextColor3 = "Text"},
                 })
@@ -4983,7 +5000,7 @@ function UI:_BuildWindow(Config, startup)
         Active = true,
         AutoButtonColor = false,
     }, {
-        VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+        VexUI:Create("UICorner", { CornerRadius = UDim.new(0, 10) }),
         Utility:GlassStroke("Outline", 1),
     })
     enableDragging(MobileBtn)
@@ -5404,6 +5421,17 @@ function UI:_BuildWindow(Config, startup)
         floatingPanels.Visible = Main.Visible
     end)
     Main.Destroying:Once(function() panelVisibility:Disconnect(); floatingPanels:Destroy() end)
+    local function PanelHeader(panel)
+        VexUI:Create("Frame", {
+            Name = "HeaderSurface", Parent = panel, Size = UDim2.new(1, 0, 0, 52),
+            ZIndex = panel.ZIndex, ThemeID = {BackgroundColor3 = "SideBar"},
+        })
+        VexUI:Create("Frame", {
+            Name = "HeaderEdge", Parent = panel, Position = UDim2.fromOffset(0, 52),
+            Size = UDim2.new(1, 0, 0, 2), ZIndex = panel.ZIndex + 1,
+            ThemeID = {BackgroundColor3 = "Accent"},
+        })
+    end
     local function DockPanel(panel, right, width, height)
         local scale = VexUI:Create("UIScale", {Parent = panel, Scale = 1})
         panel.AnchorPoint = Vector2.new(right and 1 or 0, 0.5)
@@ -5479,11 +5507,12 @@ function UI:_BuildWindow(Config, startup)
             Name = "Appearance", Parent = floatingPanels, Text = "", Active = true,
             Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 0.08,
             ZIndex = 1200, ThemeID = {BackgroundColor3 = "Background"},
-        }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 8)})})
+        }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 16)})})
+        PanelHeader(appearance)
         DockPanel(appearance, false, 400, 388)
         local overlay = appearance
         VexUI:Create("TextLabel", {
-            Parent = overlay, Text = "Appearance", TextSize = 18,
+            Parent = overlay, Text = "Appearance", TextSize = 23, Font = Enum.Font.Garamond,
             Position = UDim2.new(0, 22, 0, 16), Size = UDim2.new(1, -80, 0, 26),
             BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
             ZIndex = 1201, ThemeID = {TextColor3 = "Text"},
@@ -5580,9 +5609,10 @@ function UI:_BuildWindow(Config, startup)
             AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0),
             Size = UDim2.new(1, -32, 1, -32), ZIndex = 1300,
             ThemeID = {BackgroundColor3 = "Background"}},
-            {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 6)}),
+            {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 12)}),
                 Utility:GlassStroke("Outline", 1),
                 VexUI:Create("UISizeConstraint", {MaxSize = Vector2.new(560, 286)})})
+        PanelHeader(settingsPanel)
         DockPanel(settingsPanel, true, 440, 286)
         local function Label(parent, text, pos, size)
             return VexUI:Create("TextLabel", {Parent = parent, Text = text, Position = pos, Size = size,
@@ -5610,13 +5640,9 @@ function UI:_BuildWindow(Config, startup)
             button.Activated:Connect(fn)
             return button
         end
-        local heading = Label(settingsPanel, "Settings", UDim2.new(0,84,0,12), UDim2.new(1,-168,0,30))
-        heading.TextSize = 15
-        heading.TextXAlignment = Enum.TextXAlignment.Center
-        VexUI:Create("Frame", {Parent = settingsPanel,
-            Position = UDim2.new(0.5,-24,0,42), Size = UDim2.new(0,48,0,2),
-            ZIndex = 1302, ThemeID = {BackgroundColor3 = "Accent"}},
-            {VexUI:Create("UICorner", {CornerRadius = UDim.new(0,1)})})
+        local heading = Label(settingsPanel, "Settings", UDim2.fromOffset(22, 12), UDim2.new(1,-110,0,30))
+        heading.Font = Enum.Font.Garamond
+        heading.TextSize = 23
         Button(settingsPanel, "Done", UDim2.new(1,-78,0,16), UDim2.new(0,56,0,32), CloseSettings)
         local list = VexUI:Create("ScrollingFrame", {Parent = settingsPanel,
             Position = UDim2.new(0,16,0,62), Size = UDim2.new(1,-32,1,-76),
@@ -5698,7 +5724,8 @@ function UI:_BuildWindow(Config, startup)
             Name = "ControlSearch", Parent = Main, Position = UDim2.new(0,12,0,54),
             Size = UDim2.new(1,-24,1,-68), ZIndex = 1400,
             ThemeID = {BackgroundColor3 = "Background"},
-        }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0,5)}), Utility:GlassStroke()})
+        }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0,10)}), Utility:GlassStroke()})
+        PanelHeader(searchPanel)
         local query = VexUI:Create("TextBox", {
             Parent = searchPanel, Position = UDim2.new(0,14,0,12), Size = UDim2.new(1,-74,0,36),
             Text = "", PlaceholderText = "Find a control...", ClearTextOnFocus = false,
@@ -6032,10 +6059,6 @@ function UI:Notification(Config)
         Utility:GlassStroke("Outline", 1),
         VexUI:Create("UISizeConstraint", {MinSize = Vector2.new(0, 68)}),
     })
-    VexUI:Create("Frame", {
-        Parent = card, Position = UDim2.fromOffset(0, 12), Size = UDim2.fromOffset(3, 30),
-        ZIndex = 2002, ThemeID = {BackgroundColor3 = "Accent"},
-    })
     local textLeft = Config.Icon and 42 or 16
     local content = VexUI:Create("Frame", {
         Parent = card, BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y,
@@ -6046,7 +6069,7 @@ function UI:Notification(Config)
         Parent = content, Text = tostring(Config.Title or "Notification"),
         BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16),
         AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true,
-        Font = Enum.Font.GothamBold, TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left,
+        TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left,
         LayoutOrder = 1, ZIndex = 2003, ThemeID = {TextColor3 = "Text"},
     })
     if Config.Desc and tostring(Config.Desc) ~= "" then
@@ -6152,7 +6175,7 @@ Window:EditOpenButton({
     },
     AutoRotation = true,
     Speed = 15,
-    CornerRadius = UDim.new(0,8),
+    CornerRadius = UDim.new(0,16),
 })
 
 VexUI:CreateTopbarButton({

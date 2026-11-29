@@ -213,7 +213,7 @@ VexUI.Translations = {es = {
     ["Checking client services"]="Comprobando servicios del cliente",
     ["Preparing interface components"]="Preparando componentes de la interfaz",
     ["Applying features and controls"]="Aplicando funciones y controles",
-    ["AXON is getting ready"]="AXON se está preparando", ["AXON is ready"]="AXON está listo",
+    ["LYRIS is getting ready"]="LYRIS se está preparando", ["LYRIS is ready"]="LYRIS está listo",
     ["TPS CLIENT"]="CLIENTE TPS", ["Environment"]="Entorno", ["Modules"]="Módulos",
     ["Close"]="Cerrar", ["Done"]="Listo", ["Cancel"]="Cancelar", ["Search controls..."]="Buscar controles...",
     ["No results found"]="No se encontraron resultados", ["Copy"]="Copiar", ["Copied!"]="¡Copiado!",
@@ -254,7 +254,7 @@ VexUI.Translations = {es = {
     ["Checking client services"]="Comprobando servicios del cliente",
     ["Preparing interface components"]="Preparando componentes de la interfaz",
     ["Applying features and controls"]="Aplicando funciones y controles",
-    ["AXON is getting ready"]="AXON se está preparando", ["AXON is ready"]="AXON está listo",
+    ["LYRIS is getting ready"]="LYRIS se está preparando", ["LYRIS is ready"]="LYRIS está listo",
     ["This panel contains the"]="Este panel contiene opciones de",
     ["Open this tab to view its"]="Abre esta pestaña para ver sus opciones de",
     ["Choose a rating from 1 to 5 and send feedback."]="Elige una puntuación del 1 al 5 y envía tu opinión.",
@@ -1001,7 +1001,7 @@ function VexUI:StartupLoader(config)
         object.Parent = parent
         return object
     end
-    local screen = make("ScreenGui", {Name = "AXON_Startup", ResetOnSpawn = false,
+    local screen = make("ScreenGui", {Name = "LYRIS_Startup", ResetOnSpawn = false,
         IgnoreGuiInset = true, DisplayOrder = 10000}, UIScreen.Parent)
     make("Frame", {Name = "Backdrop", Size = UDim2.fromScale(1,1), BackgroundColor3 = theme.Background,
         BackgroundTransparency = 0.18, BorderSizePixel = 0, ZIndex = 1}, screen)
@@ -1026,11 +1026,11 @@ function VexUI:StartupLoader(config)
         Size=UDim2.fromOffset(46,46), BackgroundColor3=theme.Accent:Lerp(theme.Background,0.82),
         BorderSizePixel=0, ClipsDescendants=true, ZIndex=4}, card)
     make("UICorner", {CornerRadius=UDim.new(1,0)}, logoBadge)
-    local logo = make("ImageLabel", {Name="AXONLogo", Image="rbxassetid://107388329949009",
+    local logo = make("ImageLabel", {Name="LYRISLogo", Image="rbxassetid://107388329949009",
         AnchorPoint=Vector2.new(0.5,0.5), Position=UDim2.fromScale(0.5,0.5),
         Size=UDim2.fromOffset(60,60), BackgroundTransparency=1,
         ScaleType=Enum.ScaleType.Fit, ImageColor3=theme.Text, ZIndex=5}, logoBadge)
-    local brand = make("TextLabel", {Text=config.Name or "AXON", Position=UDim2.new(0,80,0,21),
+    local brand = make("TextLabel", {Text=config.Name or "LYRIS", Position=UDim2.new(0,80,0,21),
         Size=UDim2.new(0.55,-80,0,24), BackgroundTransparency=1, Font=Enum.Font.GothamBold,
         TextSize=18, TextColor3=theme.Text, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=4}, card)
     make("TextLabel", {Text="TPS CLIENT", Position=UDim2.new(0,81,0,43),
@@ -1083,7 +1083,7 @@ function VexUI:StartupLoader(config)
             TextTruncate=Enum.TextTruncate.AtEnd, ZIndex=5}, item)
         stageItems[index] = {Marker=marker, Name=name, Frame=item}
     end
-    local phase = make("TextLabel", {Text="AXON is getting ready", Position=UDim2.new(0,24,0,222),
+    local phase = make("TextLabel", {Text="LYRIS is getting ready", Position=UDim2.new(0,24,0,222),
         Size=UDim2.new(0.72,-24,0,16), BackgroundTransparency=1, Font=Enum.Font.Gotham,
         TextSize=10, TextColor3=theme.Muted or theme.Text, TextXAlignment=Enum.TextXAlignment.Left,
         TextTruncate=Enum.TextTruncate.AtEnd, ZIndex=4}, card)
@@ -1156,7 +1156,7 @@ function VexUI:StartupLoader(config)
         local progress = math.clamp(tonumber(fraction) or 0,0,1)
         status.Text = VexUI:TranslateText(text); detail.Text = VexUI:TranslateText(description or "")
         percent.Text = tostring(math.floor(progress * 100 + 0.5)) .. "%"
-        phase.Text = VexUI:TranslateText(progress >= 1 and "AXON is ready" or "AXON is getting ready")
+        phase.Text = VexUI:TranslateText(progress >= 1 and "LYRIS is ready" or "LYRIS is getting ready")
         statusChip.Text = VexUI:TranslateText(progress >= 1 and "READY" or "LOADING")
         local activeStage = progress >= 0.8 and 4 or (progress < 0.3 and 1 or progress < 0.5 and 2 or 3)
         for index, row in ipairs(stageItems) do
@@ -1748,12 +1748,12 @@ function UI:_BuildWindow(Config, startup)
         }),
     })
     local contentFrame = Main:FindFirstChild("Frame")
-    assert(contentFrame, "AXON content frame was not created")
+    assert(contentFrame, "LYRIS content frame was not created")
     local windowAlive = true
     Main.Destroying:Once(function() windowAlive = false end)
     Utility:GlassStroke("Outline", 1).Parent = Main
     local TitleLabel = VexUI:Create("TextLabel", {
-        Name = "AXONTitle", Parent = Main,
+        Name = "LYRISTitle", Parent = Main,
         Text = Window.Name, TextSize = 16,
         Font = Enum.Font.GothamSemibold,
         Position = UDim2.new(0, 84, 0, 8),
@@ -4999,13 +4999,13 @@ function UI:_BuildWindow(Config, startup)
     -- Create Mobile Minimised Draggable Button
     local MobileBtn = VexUI:Create("TextButton", {
         Parent = UIScreen,
-        Name = "AXONMobileMinimizeBtn",
+        Name = "LYRISMobileMinimizeBtn",
         Size = UDim2.new(0, 76, 0, 44),
         AnchorPoint = Vector2.new(0, 0.5),
         Position = UDim2.new(0, 0, 0.5, 0),
         BackgroundColor3 = Color3.fromRGB(0, 0, 0),
         BackgroundTransparency = 0.2,
-        Text = "AXON",
+        Text = "LYRIS",
         TextTransparency = 0,
         ThemeID = {TextColor3 = "Accent"},
         TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -5877,13 +5877,13 @@ function UI:_BuildWindow(Config, startup)
                 if startup.Closed or not UIScreen.Parent then return end
                 UIScreen.Enabled = true
                 finishLoading()
-                startup:Finish((failed or not done) and "Some optional assets are still unavailable" or "AXON startup complete")
+                startup:Finish((failed or not done) and "Some optional assets are still unavailable" or "LYRIS startup complete")
             end)
             if not complete then
                 finishLoading()
                 if UIScreen.Parent then UIScreen.Enabled = true end
                 startup:Fail("Asset checks failed; the interface is available.")
-                warn("[AXON Loader] " .. tostring(problem))
+                warn("[LYRIS Loader] " .. tostring(problem))
             end
         end)
     end
